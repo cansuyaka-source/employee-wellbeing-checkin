@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haftalık İyi Oluş & Odak Check-in</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#F7F3EB',
+                            200: '#EDE5D8',
+                        },
+                        sage: {
+                            50: '#F2F6F3',
+                            100: '#E1ECE4',
+                            200: '#C5DBC9',
+                            500: '#5C8368',
+                            600: '#496B53',
+                            700: '#395441',
+                        },
+                        terracotta: {
+                            50: '#FDF6F3',
+                            100: '#F9E8E0',
+                            500: '#C86D51',
+                            600: '#B0583D',
+                        },
+                        slatewarm: {
+                            700: '#3B4248',
+                            800: '#2A3035',
+                            900: '#1D2226',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Yumuşak geçişler ve odak halkaları */
+        body {
+            background-color: #FDFBF7;
+            color: #2A3035;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Özel scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F3EB;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C5DBC9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5C8368;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-200 selection:text-slatewarm-900">
+
+    <!-- Üst Gezinme ve Başlık Alanı -->
+    <header class="bg-cream-50/90 backdrop-blur-md border-b border-cream-200 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center shadow-sm shrink-0">
+                    <!-- Yaprak / Denge İkonu -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg sm:text-xl text-slatewarm-900 tracking-tight">
+                        Haftalık İyi Oluş & Odak Check-in
+                    </h1>
+                    <p class="text-xs text-slatewarm-700/80">
+                        Destekleyici Çalışma Ritmi & Veri Otomasyon Prototipi
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sekme Değiştirici (Tab Switcher) -->
+            <nav class="flex bg-cream-100 p-1 rounded-2xl border border-cream-200 self-start sm:self-auto" aria-label="Görünüm Seçimi">
+                <button id="tab-form-btn" onclick="switchTab('form')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage-700 shadow-sm">
+                    1. Mini Check-in Formu
+                </button>
+                <button id="tab-data-btn" onclick="switchTab('data')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slatewarm-700 hover:text-slatewarm-900 transition-all flex items-center gap-1.5">
+                    <span>2. Ekip Nabzı & Veri Şeması</span>
+                    <span id="record-count-badge" class="bg-sage-100 text-sage-700 text-[11px] font-bold px-2 py-0.5 rounded-full">14</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- Bilgilendirme / Bildirim Mesaj Kutusu (alert() yerine kullanılır) -->
+        <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slatewarm-900 text-cream-50 px-4 py-3 rounded-2xl shadow-lg border border-slatewarm-700 flex items-center gap-3 fade-in">
+            <span class="w-2.5 h-2.5 rounded-full bg-sage-500 shrink-0"></span>
+            <p id="toast-message" class="text-sm font-medium"></p>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- GÖRÜNÜM 1: MİNİ CHECK-IN FORMU                           -->
+        <!-- ========================================================= -->
+        <section id="view-form" class="space-y-6 fade-in">
+
+            <!-- Psikolojik Güvenlik Banner'ı -->
+            <div class="bg-sage-50 border border-sage-200 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-sage-700">
+                            <span>Performans ölçümü değildir</span>
+                            <span class="text-sage-500">•</span>
+                            <span>Bireysel yargılama yapılmaz</span>
+                            <span class="text-sage-500">•</span>
+                            <span>60 saniyede tamamlanır</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slatewarm-700 mt-1 leading-relaxed">
+                            Bu alan kendini baskı altında hissetmen için değil; haftalık iş yükündeki sürtünmeleri fark etmek ve çalışma ritmini daha insani hale getirmek için tasarlandı.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bağlam Bilgisi Kartı: Hafta & Ekip Seçimi -->
+            <div class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="week-select" class="block text-xs font-semibold uppercase tracking-wider text-slatewarm-700/75 mb-1.5">
+                            Check-in Haftası
+                        </label>
+                        <div class="relative">
+                            <input type="date" id="week-select" class="w-full bg-cream-50 border border-cream-200 rounded-2xl px-4 py-3 text-sm font-medium text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="team-select" class="block text-xs font-semibold uppercase tracking-wider text-slatewarm-700/75 mb-1.5">
+                            Ekip / Birim (Anonim Gruplama İçin)
+                        </label>
+                        <select id="team-select" class="w-full bg-cream-50 border border-cream-200 rounded-2xl px-4 py-3 text-sm font-medium text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition-all">
+                            <option value="Veri & Analitik">Veri & Analitik</option>
+                            <option value="Ürün">Ürün</option>
+                            <option value="Operasyon">Operasyon</option>
+                            <option value="Mühendislik">Mühendislik</option>
+                            <option value="Pazarlama">Pazarlama</option>
+                            <option value="Genel">Genel / Belirtmek İstemiyorum</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORM KARTI -->
+            <form id="checkin-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
+
+                <!-- SORU 1: ENERJİ / İŞ YÜKÜ DENGESİ -->
+                <div class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700">
+                            Soru 1 / 3 • Enerji & Tempo
+                        </span>
+                        <span class="text-xs text-slatewarm-700/70">Zorunlu</span>
+                    </div>
+                    
+                    <div>
+                        <h2 class="font-display font-bold text-lg sm:text-xl text-slatewarm-900">
+                            Bu hafta iş temposu enerjini nasıl etkiledi?
+                        </h2>
+                        <p class="text-sm text-slatewarm-700 mt-1">
+                            Sana en yakın hissi seç; doğru ya da yanlış bir puan yok.
+                        </p>
+                    </div>
+
+                    <!-- 1-5 Enerji Seçenekleri -->
+                    <div id="energy-options" class="grid grid-cols-1 gap-2.5 pt-1" role="radiogroup" aria-label="Enerji ve İş Yükü Skoru">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+
+                <!-- SORU 2: ODAK & MOTİVASYON DURUMU -->
+                <div class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-terracotta-100 text-terracotta-600">
+                            Soru 2 / 3 • Netlik & Motivasyon
+                        </span>
+                        <span class="text-xs text-slatewarm-700/70">Zorunlu</span>
+                    </div>
+
+                    <div>
+                        <h2 class="font-display font-bold text-lg sm:text-xl text-slatewarm-900">
+                            Bu hafta işlerinde seni en çok ne besledi veya zorladı?
+                        </h2>
+                        <p class="text-sm text-slatewarm-700 mt-1">
+                            Önce genel netlik/motivasyon seviyeni işaretle, dilersen alttan ana etkeni seç.
+                        </p>
+                    </div>
+
+                    <!-- 1-5 Yatay Puan Seçici -->
+                    <div>
+                        <div class="flex justify-between text-xs font-medium text-slatewarm-700/80 mb-2 px-1">
+                            <span>1 = Çok zorlandım / tıkandım</span>
+                            <span>5 = Çok motive ve net hissettim</span>
+                        </div>
+                        <div id="motivation-scale" class="grid grid-cols-5 gap-2 sm:gap-3" role="radiogroup" aria-label="Motivasyon ve Netlik Puanı">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+                    </div>
+
+                    <!-- Hızlı Etiket (Driver Tag - Tek Seçim, Opsiyonel) -->
+                    <div class="pt-2 border-t border-cream-200/80">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slatewarm-700/75 mb-2.5">
+                            Hızlı Etiket <span class="font-normal lowercase text-slatewarm-700/60">(İsteğe bağlı – tek seçim)</span>
+                        </label>
+                        <div id="driver-tags" class="flex flex-wrap gap-2">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SORU 3: ÖNÜMÜZDEKİ HAFTA İÇİN DESTEK İHTİYACI -->
+                <div class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700">
+                            Soru 3 / 3 • Destek & İyi Oluş
+                        </span>
+                        <span class="text-xs text-slatewarm-700/70">Zorunlu</span>
+                    </div>
+
+                    <div>
+                        <h2 class="font-display font-bold text-lg sm:text-xl text-slatewarm-900">
+                            Önümüzdeki hafta sana en çok ne iyi gelir?
+                        </h2>
+                        <p class="text-sm text-slatewarm-700 mt-1">
+                            Çalışma düzeninde küçük bir iyileştirme yapacak olsak hangisi en çok rahatlatırdı?
+                        </p>
+                    </div>
+
+                    <!-- Tek Seçim Destek İhtiyacı Kartları -->
+                    <div id="support-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup" aria-label="Destek İhtiyacı Seçimi">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+
+                    <!-- Opsiyonel Kısa Not -->
+                    <div class="pt-2 border-t border-cream-200/80">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="optional-note" class="text-xs font-semibold text-slatewarm-800">
+                                Eklemek istediğin kısa bir not var mı? <span class="font-normal text-slatewarm-700/70">(Tamamen isteğe bağlı)</span>
+                            </label>
+                            <span id="char-counter" class="text-xs text-slatewarm-700/70">0 / 200</span>
+                        </div>
+                        <textarea 
+                            id="optional-note" 
+                            rows="2" 
+                            maxlength="200" 
+                            oninput="updateCharCount(this)"
+                            placeholder="Örn: Salı öğleden sonraları toplantısız blok çok iyi gelir..."
+                            class="w-full bg-cream-50 border border-cream-200 rounded-2xl px-4 py-3 text-sm text-slatewarm-900 placeholder:text-slatewarm-700/40 focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition-all resize-none"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Gönder Butonu -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
+                    <p class="text-xs text-slatewarm-700/80 text-center sm:text-left">
+                        Yanıtın kaydedildiğinde sana özel destekleyici öneriyi ve oluşan veri satırını hemen görebilirsin.
+                    </p>
+                    <button type="submit" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-sage-600/15 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Check-in'i Tamamla</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- ===================================================== -->
+            <!-- GÖNDERİM SONRASI: KİŞİYE ÖZEL POZİTİF GERİ BİLDİRİM   -->
+            <!-- ===================================================== -->
+            <div id="feedback-container" class="hidden space-y-6 fade-in">
+                <!-- Pozitif İyi Oluş Önerisi Kartı -->
+                <div class="bg-gradient-to-br from-sage-50 via-white to-cream-100 border border-sage-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-sage-700">Check-in Alındı • Teşekkürler</span>
+                                <h3 id="feedback-title" class="font-display font-bold text-xl text-slatewarm-900 mt-0.5">
+                                    Kendine nazik davranarak ilerlediğin bir hafta olsun
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="feedback-body" class="text-sm sm:text-base text-slatewarm-800 leading-relaxed bg-white/80 border border-cream-200 rounded-2xl p-4 sm:p-5">
+                        <!-- Dinamik destekleyici mesaj -->
+                    </p>
+
+                    <!-- Mini Aksiyon Önerileri -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="feedback-actions">
+                        <!-- Dinamik aksiyon kartları -->
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button type="button" onclick="resetFormForNewEntry()" class="px-5 py-2.5 rounded-2xl bg-white border border-cream-200 hover:bg-cream-100 text-slatewarm-800 font-semibold text-xs sm:text-sm transition-all cursor-pointer">
+                            ← Yeni Check-in Doldur
+                        </button>
+                        <button type="button" onclick="switchTab('data')" class="px-5 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-semibold text-xs sm:text-sm transition-all cursor-pointer">
+                            Ekip Nabzı & Veri Tablosunda Gör →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Otomasyon / Veri Mühendisliği Çıktısı (JSON & Şema Önizleme) -->
+                <div class="bg-slatewarm-900 text-cream-50 rounded-3xl p-5 sm:p-6 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sage-500"></span>
+                            <h4 class="text-xs sm:text-sm font-semibold tracking-wide text-cream-100">
+                                Otomasyon & SQL / KNIME İçin Üretilen Yapılandırılmış Kayıt (JSON)
+                            </h4>
+                        </div>
+                        <button type="button" onclick="copyLastJson()" class="text-xs bg-slatewarm-800 hover:bg-slatewarm-700 text-cream-100 px-3 py-1.5 rounded-xl border border-slatewarm-700 transition-all cursor-pointer">
+                            JSON Kopyala
+                        </button>
+                    </div>
+                    <pre id="generated-json-preview" class="text-xs font-mono text-sage-200 bg-slatewarm-800/80 p-4 rounded-2xl overflow-x-auto leading-relaxed"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- GÖRÜNÜM 2: EKİP NABZI & VERİ ŞEMASI (SQL / KNIME HAZIR)   -->
+        <!-- ========================================================= -->
+        <section id="view-data" class="hidden space-y-6 fade-in">
+
+            <!-- Üst Özet & Dışa Aktarma Çubuğu -->
+            <div class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700 mb-2">
+                        Topluluk & Sistem Görünümü
+                    </span>
+                    <h2 class="font-display font-bold text-xl text-slatewarm-900">
+                        Ekip Nabzı & Yapılandırılmış Veri Seti
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slatewarm-700 mt-1">
+                        Bireysel puanlama yerine ekip genelindeki enerji dengesini ve ortak destek ihtiyaçlarını gösterir.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" onclick="downloadCSV()" class="px-4 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>CSV İndir (KNIME / Python)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toplu İçgörü Kartları (Aggregate Insights) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white border border-cream-200 rounded-3xl p-5 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slatewarm-700/70">Ortalama Enerji Dengesi</p>
+                    <div class="flex items-baseline gap-2 mt-2">
+                        <span id="stat-avg-energy" class="font-display font-bold text-3xl text-sage-700">3.4</span>
+                        <span class="text-sm text-slatewarm-700/70">/ 5.0</span>
+                    </div>
+                    <p id="stat-energy-note" class="text-xs text-slatewarm-700 mt-2">
+                        Genel tempo dengeli; yoğun haftalarda odak koruması önerilir.
+                    </p>
+                </div>
+
+                <div class="bg-white border border-cream-200 rounded-3xl p-5 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slatewarm-700/70">Öne Çıkan Destek İhtiyacı</p>
+                    <p id="stat-top-support" class="font-display font-bold text-lg text-slatewarm-900 mt-2">
+                        Sessiz odak blokları
+                    </p>
+                    <p id="stat-support-count" class="text-xs text-sage-700 font-medium mt-2">
+                        Katılımcıların en sık talep ettiği iyileştirme
+                    </p>
+                </div>
+
+                <div class="bg-white border border-cream-200 rounded-3xl p-5 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slatewarm-700/70">En Sık Sürtünme Etkeni</p>
+                    <p id="stat-top-driver" class="font-display font-bold text-lg text-terracotta-600 mt-2">
+                        Aşırı toplantı veya bölünme
+                    </p>
+                    <p class="text-xs text-slatewarm-700 mt-2">
+                        Bireysel değil, süreç kaynaklı iyileştirme sinyali
+                    </p>
+                </div>
+            </div>
+
+            <!-- Destekleyici Ekip Aksiyon Önerisi Banner'ı -->
+            <div class="bg-terracotta-50 border border-terracotta-100 rounded-3xl p-5 flex items-start gap-3.5">
+                <div class="w-9 h-9 rounded-2xl bg-terracotta-100 text-terracotta-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-slatewarm-900">Otomatik Üretilen Pozitif Ekip Önerisi</h3>
+                    <p id="team-action-suggestion" class="text-xs sm:text-sm text-slatewarm-800 mt-1 leading-relaxed">
+                        <!-- Dinamik hesaplanacak -->
+                    </p>
+                </div>
+            </div>
+
+            <!-- Veri Tablosu Önizleme -->
+            <div class="bg-white border border-cream-200 rounded-3xl shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-cream-50/60">
+                    <h3 class="font-display font-bold text-sm sm:text-base text-slatewarm-900">
+                        Check-in Kayıtları Tablosu (<code class="text-xs bg-cream-200/70 px-1.5 py-0.5 rounded">weekly_wellbeing_checkins</code>)
+                    </h3>
+                    <span class="text-xs text-slatewarm-700/75">Yeni form gönderimleri en üstte görünür</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-cream-100/70 border-b border-cream-200 text-[11px] font-bold uppercase tracking-wider text-slatewarm-700">
+                                <th class="py-3 px-4">response_id</th>
+                                <th class="py-3 px-4">week_start_date</th>
+                                <th class="py-3 px-4">team_or_unit</th>
+                                <th class="py-3 px-4">energy_score</th>
+                                <th class="py-3 px-4">clarity_score</th>
+                                <th class="py-3 px-4">driver_tag</th>
+                                <th class="py-3 px-4">support_need</th>
+                                <th class="py-3 px-4">optional_note</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-table-body" class="divide-y divide-cream-200/70 text-xs text-slatewarm-800">
+                            <!-- JS ile doldurulacak -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SQL Şeması & Analitik Sorgu Örneği -->
+            <div class="bg-slatewarm-900 text-cream-50 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-white">
+                            SQL Veritabanı Şeması & Örnek Analiz Sorgusu
+                        </h3>
+                        <p class="text-xs text-cream-200/75 mt-0.5">
+                            SQLite / PostgreSQL veya KNIME DB Reader düğümlerinde doğrudan kullanabilirsin.
+                        </p>
+                    </div>
+                    <button type="button" onclick="copySqlCode()" class="self-start sm:self-auto text-xs bg-slatewarm-800 hover:bg-slatewarm-700 text-cream-100 px-3.5 py-2 rounded-xl border border-slatewarm-700 transition-all cursor-pointer">
+                        SQL Kodunu Kopyala
+                    </button>
+                </div>
+
+                <pre id="sql-snippet-block" class="text-xs font-mono text-sage-200 bg-slatewarm-800/90 p-4 rounded-2xl overflow-x-auto leading-relaxed">-- 1. Tablo Şeması (Psikolojik Güvenlik Odaklı Anonim Yapı)
+CREATE TABLE weekly_wellbeing_checkins (
+    response_id VARCHAR(20) PRIMARY KEY,
+    week_start_date DATE NOT NULL,
+    team_or_unit VARCHAR(50) NOT NULL,
+    energy_score INT CHECK (energy_score BETWEEN 1 AND 5),
+    clarity_motivation_score INT CHECK (clarity_motivation_score BETWEEN 1 AND 5),
+    driver_tag VARCHAR(100),
+    support_need VARCHAR(100) NOT NULL,
+    optional_note VARCHAR(200)
+);
+
+-- 2. Analitik Sorgu: Enerjisi Düşük Haftalarda En Çok İhtiyaç Duyulan Destek Nedir?
+SELECT 
+    team_or_unit,
+    support_need,
+    COUNT(*) AS talep_sayisi,
+    ROUND(AVG(energy_score), 2) AS ort_enerji_skoru
+FROM weekly_wellbeing_checkins
+WHERE energy_score <= 3
+GROUP BY team_or_unit, support_need
+ORDER BY talep_sayisi DESC;</pre>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="border-t border-cream-200 bg-cream-50 py-5 mt-10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slatewarm-700/75">
+            <p>İnsan Odaklı Çalışma Kültürü & Veri Otomasyonu Prototipi</p>
+            <p>Veriler yalnızca tarayıcı oturumunda tutulur ve CSV olarak dışa aktarılabilir.</p>
+        </div>
+    </footer>
+
+    <!-- Uygulama Mantığı -->
+    <script>
+        // ============================================================
+        // 1. SABİT SEÇENEKLER VE TANIMLAR
+        // ============================================================
+        const ENERGY_LEVELS = [
+            {
+                score: 1,
+                title: "Çok tüketti",
+                desc: "Sürekli yetiştirme veya yoğun baskı hissi vardı"
+            },
+            {
+                score: 2,
+                title: "Biraz zorladı",
+                desc: "Enerjim dalgalıydı, gün sonları yorgun hissettim"
+            },
+            {
+                score: 3,
+                title: "İdare eder",
+                desc: "İniş çıkışlar vardı ama genel olarak toparlanabildim"
+            },
+            {
+                score: 4,
+                title: "Genelde dengeli",
+                desc: "Temposu makuldü, işlerime rahatça odaklanabildim"
+            },
+            {
+                score: 5,
+                title: "Çok dengeli ve besleyici",
+                desc: "Enerjim korundu, verimli ve rahat hissettim"
+            }
+        ];
+
+        const DRIVER_TAGS = [
+            "Net hedef ve öncelik",
+            "Üretken hissetmek / ilerleme görmek",
+            "Ekip içi uyum ve destek",
+            "Aşırı toplantı veya bölünme",
+            "Belirsizlik / sık değişen öncelik"
+        ];
+
+        const SUPPORT_NEEDS = [
+            {
+                label: "Sessiz odak blokları",
+                hint: "Toplantısız, kesintisiz derin çalışma zamanı"
+            },
+            {
+                label: "Önceliklerin netleşmesi",
+                hint: "Haftalık ilk 3 hedefin sadeleştirilmesi"
+            },
+            {
+                label: "Kısa molalar / nefes alanı",
+                hint: "Toplantılar arası tampon süre ve esneklik"
+            },
+            {
+                label: "Ekip içi fikir alışverişi veya destek",
+                hint: "Tıkanılan konularda hızlı dayanışma"
+            },
+            {
+                label: "Şu an ekstra bir şeye ihtiyacım yok",
+                hint: "Mevcut çalışma ritmim şu an dengeli"
+            }
+        ];
+
+        // Gerçekçi Örnek Veri Seti (14 Anonim Kayıt - SQL / KNIME Hazır)
+        let checkinRecords = [
+            { response_id: "CHK-1014", week_start_date: "2026-11-30", team_or_unit: "Veri & Analitik", energy_score: 2, clarity_motivation_score: 3, driver_tag: "Aşırı toplantı veya bölünme", support_need: "Sessiz odak blokları", optional_note: "Sabah saatlerinde ardışık toplantılar analizi bölüyor." },
+            { response_id: "CHK-1013", week_start_date: "2026-11-30", team_or_unit: "Ürün", energy_score: 4, clarity_motivation_score: 4, driver_tag: "Net hedef ve öncelik", support_need: "Şu an ekstra bir şeye ihtiyacım yok", optional_note: "Sprint hedefleri net olduğu için akış rahattı." },
+            { response_id: "CHK-1012", week_start_date: "2026-11-30", team_or_unit: "Operasyon", energy_score: 2, clarity_motivation_score: 2, driver_tag: "Belirsizlik / sık değişen öncelik", support_need: "Önceliklerin netleşmesi", optional_note: "Aynı anda acil gelen talepler yorucu oldu." },
+            { response_id: "CHK-1011", week_start_date: "2026-11-30", team_or_unit: "Mühendislik", energy_score: 3, clarity_motivation_score: 4, driver_tag: "Üretken hissetmek / ilerleme görmek", support_need: "Sessiz odak blokları", optional_note: "Çarşamba öğleden sonra odak bloğu çok işe yaradı." },
+            { response_id: "CHK-1010", week_start_date: "2026-11-30", team_or_unit: "Pazarlama", energy_score: 4, clarity_motivation_score: 5, driver_tag: "Ekip içi uyum ve destek", support_need: "Kısa molalar / nefes alanı", optional_note: "" },
+            { response_id: "CHK-1009", week_start_date: "2026-11-23", team_or_unit: "Veri & Analitik", energy_score: 3, clarity_motivation_score: 3, driver_tag: "Aşırı toplantı veya bölünme", support_need: "Sessiz odak blokları", optional_note: "SQL raporlama ve modelleme için kesintisiz blok lazım." },
+            { response_id: "CHK-1008", week_start_date: "2026-11-23", team_or_unit: "Operasyon", energy_score: 1, clarity_motivation_score: 2, driver_tag: "Aşırı toplantı veya bölünme", support_need: "Kısa molalar / nefes alanı", optional_note: "Gün boyu ekrandan kalkamadım, nefes alanı iyi gelir." },
+            { response_id: "CHK-1007", week_start_date: "2026-11-23", team_or_unit: "Ürün", energy_score: 4, clarity_motivation_score: 4, driver_tag: "Üretken hissetmek / ilerleme görmek", support_need: "Ekip içi fikir alışverişi veya destek", optional_note: "" },
+            { response_id: "CHK-1006", week_start_date: "2026-11-23", team_or_unit: "Mühendislik", energy_score: 5, clarity_motivation_score: 5, driver_tag: "Net hedef ve öncelik", support_need: "Şu an ekstra bir şeye ihtiyacım yok", optional_note: "Harika bir tempo vardı." },
+            { response_id: "CHK-1005", week_start_date: "2026-11-16", team_or_unit: "Veri & Analitik", energy_score: 4, clarity_motivation_score: 4, driver_tag: "Ekip içi uyum ve destek", support_need: "Önceliklerin netleşmesi", optional_note: "" },
+            { response_id: "CHK-1004", week_start_date: "2026-11-16", team_or_unit: "Pazarlama", energy_score: 2, clarity_motivation_score: 3, driver_tag: "Belirsizlik / sık değişen öncelik", support_need: "Önceliklerin netleşmesi", optional_note: "Kampanya takvimi netleşirse stres azalır." },
+            { response_id: "CHK-1003", week_start_date: "2026-11-16", team_or_unit: "Operasyon", energy_score: 3, clarity_motivation_score: 3, driver_tag: "Ekip içi uyum ve destek", support_need: "Ekip içi fikir alışverişi veya destek", optional_note: "" },
+            { response_id: "CHK-1002", week_start_date: "2026-11-16", team_or_unit: "Mühendislik", energy_score: 3, clarity_motivation_score: 2, driver_tag: "Aşırı toplantı veya bölünme", support_need: "Sessiz odak blokları", optional_note: "Kod inceleme ve geliştirme bölünüyor." },
+            { response_id: "CHK-1001", week_start_date: "2026-11-16", team_or_unit: "Ürün", energy_score: 5, clarity_motivation_score: 4, driver_tag: "Net hedef ve öncelik", support_need: "Şu an ekstra bir şeye ihtiyacım yok", optional_note: "" }
+        ];
+
+        // Form Seçim Durumu (State)
+        let formState = {
+            energy_score: null,
+            clarity_motivation_score: null,
+            driver_tag: "",
+            support_need: null
+        };
+
+        let lastSubmittedRecord = null;
+
+        // ============================================================
+        // 2. BAŞLANGIÇ KURULUMU (RENDER)
+        // ============================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            setDefaultMondayDate();
+            renderEnergyOptions();
+            renderMotivationScale();
+            renderDriverTags();
+            renderSupportOptions();
+            refreshDataDashboard();
+        });
+
+        // İçinde bulunulan haftanın Pazartesi gününü varsayılan olarak ayarla
+        function setDefaultMondayDate() {
+            const today = new Date();
+            const day = today.getDay(); // 0 = Pazar, 1 = Pazartesi...
+            const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+            const monday = new Date(today.setDate(diff));
+            const isoDate = monday.toISOString().split('T')[0];
+            document.getElementById("week-select").value = isoDate;
+        }
+
+        // Soru 1: Enerji Kartlarını Oluştur
+        function renderEnergyOptions() {
+            const container = document.getElementById("energy-options");
+            container.innerHTML = ENERGY_LEVELS.map(item => {
+                const isSelected = formState.energy_score === item.score;
+                return `
+                    <button type="button" onclick="selectEnergy(${item.score})"
+                        class="w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center gap-3.5 cursor-pointer ${
+                            isSelected 
+                                ? 'bg-sage-50 border-sage-600 ring-2 ring-sage-500/25 shadow-sm' 
+                                : 'bg-cream-50/70 border-cream-200 hover:bg-cream-100/70'
+                        }">
+                        <span class="w-9 h-9 rounded-xl font-display font-bold text-sm flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected ? 'bg-sage-600 text-white' : 'bg-white border border-cream-200 text-slatewarm-800'
+                        }">
+                            ${item.score}
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-sm text-slatewarm-900">${item.title}</div>
+                            <div class="text-xs text-slatewarm-700/80 mt-0.5">${item.desc}</div>
+                        </div>
+                        <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                            isSelected ? 'border-sage-600 bg-sage-600 text-white' : 'border-cream-200 bg-white'
+                        }">
+                            ${isSelected ? '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // Soru 2: 1-5 Motivasyon Ölçeğini Oluştur
+        function renderMotivationScale() {
+            const container = document.getElementById("motivation-scale");
+            const labels = ["Çok zor", "Zorlayıcı", "Orta", "İyi", "Çok net"];
+            container.innerHTML = [1, 2, 3, 4, 5].map((num, idx) => {
+                const isSelected = formState.clarity_motivation_score === num;
+                return `
+                    <button type="button" onclick="selectMotivation(${num})"
+                        class="py-3 px-2 rounded-2xl border text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                            isSelected
+                                ? 'bg-terracotta-50 border-terracotta-500 ring-2 ring-terracotta-500/20 text-terracotta-600 shadow-sm'
+                                : 'bg-cream-50/70 border-cream-200 hover:bg-cream-100 text-slatewarm-800'
+                        }">
+                        <span class="font-display font-bold text-base sm:text-lg">${num}</span>
+                        <span class="text-[11px] font-medium opacity-80">${labels[idx]}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // Soru 2: Hızlı Etiketleri (Driver Tags) Oluştur
+        function renderDriverTags() {
+            const container = document.getElementById("driver-tags");
+            container.innerHTML = DRIVER_TAGS.map(tag => {
+                const isSelected = formState.driver_tag === tag;
+                return `
+                    <button type="button" onclick="toggleDriverTag('${tag}')"
+                        class="px-3.5 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+                            isSelected
+                                ? 'bg-slatewarm-800 text-white border-slatewarm-800 shadow-sm'
+                                : 'bg-cream-50 text-slatewarm-800 border-cream-200 hover:bg-cream-100'
+                        }">
+                        ${isSelected ? '✓ ' : '+ '}${tag}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // Soru 3: Destek İhtiyacı Kartlarını Oluştur
+        function renderSupportOptions() {
+            const container = document.getElementById("support-options");
+            container.innerHTML = SUPPORT_NEEDS.map((item, idx) => {
+                const isSelected = formState.support_need === item.label;
+                const isLastOdd = idx === SUPPORT_NEEDS.length - 1 && SUPPORT_NEEDS.length % 2 === 1;
+                return `
+                    <button type="button" onclick="selectSupport('${item.label}')"
+                        class="${isLastOdd ? 'sm:col-span-2' : ''} text-left p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 cursor-pointer ${
+                            isSelected
+                                ? 'bg-sage-50 border-sage-600 ring-2 ring-sage-500/25 shadow-sm'
+                                : 'bg-cream-50/70 border-cream-200 hover:bg-cream-100/70'
+                        }">
+                        <div>
+                            <div class="font-semibold text-sm text-slatewarm-900">${item.label}</div>
+                            <div class="text-xs text-slatewarm-700/80 mt-0.5">${item.hint}</div>
+                        </div>
+                        <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
+                            isSelected ? 'border-sage-600 bg-sage-600 text-white' : 'border-cream-200 bg-white'
+                        }">
+                            ${isSelected ? '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // ============================================================
+        // 3. ETKİLEŞİM FONKSİYONLARI
+        // ============================================================
+        function selectEnergy(score) {
+            formState.energy_score = score;
+            renderEnergyOptions();
+        }
+
+        function selectMotivation(score) {
+            formState.clarity_motivation_score = score;
+            renderMotivationScale();
+        }
+
+        function toggleDriverTag(tag) {
+            formState.driver_tag = (formState.driver_tag === tag) ? "" : tag;
+            renderDriverTags();
+        }
+
+        function selectSupport(label) {
+            formState.support_need = label;
+            renderSupportOptions();
+        }
+
+        function updateCharCount(textarea) {
+            document.getElementById("char-counter").textContent = `${textarea.value.length} / 200`;
+        }
+
+        // Form Gönderme ve Kişiye Özel Destekleyici Geri Bildirim Üretme
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            if (!formState.energy_score) {
+                showToast("Lütfen 1. soruda enerji/iş yükü puanını seç.");
+                return;
+            }
+            if (!formState.clarity_motivation_score) {
+                showToast("Lütfen 2. soruda odak ve motivasyon puanını işaretle.");
+                return;
+            }
+            if (!formState.support_need) {
+                showToast("Lütfen 3. soruda önümüzdeki hafta sana neyin iyi geleceğini seç.");
+                return;
+            }
+
+            const weekDate = document.getElementById("week-select").value || "2026-11-30";
+            const teamUnit = document.getElementById("team-select").value;
+            const optionalNote = document.getElementById("optional-note").value.trim();
+
+            const nextIdNum = 1001 + checkinRecords.length;
+            const newRecord = {
+                response_id: `CHK-${nextIdNum}`,
+                week_start_date: weekDate,
+                team_or_unit: teamUnit,
+                energy_score: formState.energy_score,
+                clarity_motivation_score: formState.clarity_motivation_score,
+                driver_tag: formState.driver_tag || "Belirtilmedi",
+                support_need: formState.support_need,
+                optional_note: optionalNote
+            };
+
+            // Kaydı veri setinin en başına ekle
+            checkinRecords.unshift(newRecord);
+            lastSubmittedRecord = newRecord;
+
+            // Kişiselleştirilmiş pozitif öneriyi oluştur ve göster
+            renderPositiveFeedback(newRecord);
+            refreshDataDashboard();
+
+            document.getElementById("checkin-form").classList.add("hidden");
+            document.getElementById("feedback-container").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderPositiveFeedback(record) {
+            const titleEl = document.getElementById("feedback-title");
+            const bodyEl = document.getElementById("feedback-body");
+            const actionsEl = document.getElementById("feedback-actions");
+            const jsonEl = document.getElementById("generated-json-preview");
+
+            let title = "";
+            let message = "";
+            let actions = [];
+
+            // Enerji skoruna göre yargılamayan, destekleyici ton
+            if (record.energy_score <= 2) {
+                title = "Bu hafta tempo biraz ağır gelmiş; kendine alan açma zamanı";
+                message = "Enerjinin zorlandığını fark etmek bile çok değerli bir adım. Kendini suçlamadan veya daha fazla hızlanmaya zorlamadan, önümüzdeki haftaya daha yumuşak bir giriş yapmayı hak ediyorsun. Küçük bir nefes alanı tüm haftanın ritmini değiştirebilir.";
+                actions.push({
+                    badge: "Öncelikli Destek",
+                    text: `Seçtiğin "${record.support_need}" ihtiyacını Pazartesi sabahı ilk 15 dakikada takvimine küçük bir blok olarak yerleştir.`
+                });
+                actions.push({
+                    badge: "Yumuşak Başlangıç",
+                    text: "Pazartesi gününe en ağır işleri yığmak yerine, önce tamamlanması kolay 1-2 küçük adımla ısın."
+                });
+            } else if (record.energy_score === 3) {
+                title = "İniş çıkışlara rağmen dengeni korumayı başarmışsın";
+                message = "Her haftanın kusursuz veya yüksek enerjili geçmesi gerekmiyor. Dalgalı bir haftada bile akışta kalabilmiş olman güçlü bir dayanıklılık göstergesi. Önümüzdeki hafta sürtünmeyi biraz azaltmak enerjini daha da yukarı taşıyacaktır.";
+                actions.push({
+                    badge: "Ritim Koruması",
+                    text: `"${record.support_need}" odağını koruyarak gün ortasında 10 dakikalık ekransız kısa molalar ekle.`
+                });
+                actions.push({
+                    badge: "Netlik Adımı",
+                    text: "Haftalık yapılacaklar listeni en fazla 3 ana önceliğe indirgeyerek zihinsel yükünü hafiflet."
+                });
+            } else {
+                title = "Dengeli ve verimli bir hafta geçirmişsin; bu ritmi koruyalım";
+                message = "İş tempon ile enerjin arasında sağlıklı bir denge kurabilmiş olman harika. Bu pozitif ivmeyi tüketmeden sürdürmek için sınırlarını korumaya ve sana iyi gelen çalışma alışkanlıklarını sürdürmeye devam et.";
+                actions.push({
+                    badge: "İyi Oluş Sürdürülebilirliği",
+                    text: `Mevcut dengeni korumak için "${record.support_need}" tercihini haftalık rutininin bir parçası tut.`
+                });
+                actions.push({
+                    badge: "Ekip Dayanışması",
+                    text: "Bu hafta sana iyi gelen çalışma yöntemini ekip arkadaşlarınla kısaca paylaşarak onlara da ilham verebilirsin."
+                });
+            }
+
+            titleEl.textContent = title;
+            bodyEl.textContent = message;
+            actionsEl.innerHTML = actions.map(act => `
+                <div class="bg-white border border-cream-200 rounded-2xl p-4">
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-sage-700 bg-sage-100 px-2.5 py-0.5 rounded-full mb-1.5">
+                        ${act.badge}
+                    </span>
+                    <p class="text-xs sm:text-sm text-slatewarm-800 leading-relaxed">${act.text}</p>
+                </div>
+            `).join("");
+
+            jsonEl.textContent = JSON.stringify(record, null, 2);
+        }
+
+        function resetFormForNewEntry() {
+            formState = {
+                energy_score: null,
+                clarity_motivation_score: null,
+                driver_tag: "",
+                support_need: null
+            };
+            document.getElementById("optional-note").value = "";
+            document.getElementById("char-counter").textContent = "0 / 200";
+            renderEnergyOptions();
+            renderMotivationScale();
+            renderDriverTags();
+            renderSupportOptions();
+
+            document.getElementById("feedback-container").classList.add("hidden");
+            document.getElementById("checkin-form").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ============================================================
+        // 4. SEKME GEÇİŞLERİ VE EKİP NABZI HESAPLAMALARI
+        // ============================================================
+        function switchTab(tabName) {
+            const formView = document.getElementById("view-form");
+            const dataView = document.getElementById("view-data");
+            const formBtn = document.getElementById("tab-form-btn");
+            const dataBtn = document.getElementById("tab-data-btn");
+
+            if (tabName === "form") {
+                formView.classList.remove("hidden");
+                dataView.classList.add("hidden");
+                formBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage-700 shadow-sm cursor-pointer";
+                dataBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slatewarm-700 hover:text-slatewarm-900 transition-all flex items-center gap-1.5 cursor-pointer";
+            } else {
+                formView.classList.add("hidden");
+                dataView.classList.remove("hidden");
+                dataBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage-700 shadow-sm flex items-center gap-1.5 cursor-pointer";
+                formBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slatewarm-700 hover:text-slatewarm-900 transition-all cursor-pointer";
+                refreshDataDashboard();
+            }
+        }
+
+        function refreshDataDashboard() {
+            // Rozet sayısını güncelle
+            document.getElementById("record-count-badge").textContent = checkinRecords.length;
+
+            // Ortalama Enerji Skoru
+            const totalEnergy = checkinRecords.reduce((sum, r) => sum + r.energy_score, 0);
+            const avgEnergy = (totalEnergy / checkinRecords.length).toFixed(1);
+            document.getElementById("stat-avg-energy").textContent = avgEnergy;
+
+            const energyNoteEl = document.getElementById("stat-energy-note");
+            if (avgEnergy < 3.0) {
+                energyNoteEl.textContent = "Ekip temposu yüksek görünüyor; odak blokları ve nefes alanı önceliklendirilmeli.";
+            } else if (avgEnergy < 3.8) {
+                energyNoteEl.textContent = "Genel tempo dengeli; yoğun haftalarda toplantı sadeleştirmesi iyi gelebilir.";
+            } else {
+                energyNoteEl.textContent = "Ekip enerjisi oldukça sağlıklı ve sürdürülebilir bir ritimde ilerliyor.";
+            }
+
+            // En Sık Destek İhtiyacı
+            const supportCounts = {};
+            checkinRecords.forEach(r => {
+                supportCounts[r.support_need] = (supportCounts[r.support_need] || 0) + 1;
+            });
+            const topSupport = Object.entries(supportCounts).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById("stat-top-support").textContent = topSupport[0];
+            document.getElementById("stat-support-count").textContent = `${checkinRecords.length} kaydın ${topSupport[1]} tanesinde öne çıktı`;
+
+            // En Sık Sürtünme Etkeni (Pozitif olmayan veya belirtilen etiketler)
+            const driverCounts = {};
+            checkinRecords.forEach(r => {
+                if (r.driver_tag && r.driver_tag !== "Belirtilmedi") {
+                    driverCounts[r.driver_tag] = (driverCounts[r.driver_tag] || 0) + 1;
+                }
+            });
+            const topDriver = Object.entries(driverCounts).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById("stat-top-driver").textContent = topDriver ? topDriver[0] : "Veri toplanıyor";
+
+            // Otomatik Pozitif Ekip Önerisi
+            const teamSuggestionEl = document.getElementById("team-action-suggestion");
+            teamSuggestionEl.textContent = `Mevcut verilere göre ekip genelinde "${topSupport[0]}" ihtiyacı öne çıkıyor. Kimseyi bireysel olarak sorgulamadan; haftalık takvimde ortak bir "toplantısız odak saati" belirlemek ve haftanın ilk 3 önceliğini Pazartesi sabahı netleştirmek genel enerji skorunu doğrudan iyileştirecektir.`;
+
+            // Tablo Satırlarını Çiz
+            const tbody = document.getElementById("records-table-body");
+            tbody.innerHTML = checkinRecords.map((r, idx) => {
+                const isNew = idx === 0 && lastSubmittedRecord && r.response_id === lastSubmittedRecord.response_id;
+                return `
+                    <tr class="${isNew ? 'bg-sage-50/90 font-medium' : 'hover:bg-cream-50/70'} transition-colors">
+                        <td class="py-3 px-4 font-mono text-slatewarm-900 whitespace-nowrap">
+                            ${r.response_id}
+                            ${isNew ? '<span class="ml-1.5 px-1.5 py-0.5 text-[10px] bg-sage-600 text-white rounded-md">YENİ</span>' : ''}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">${r.week_start_date}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-lg bg-cream-100 text-slatewarm-800 font-medium">${r.team_or_unit}</span>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg font-bold ${
+                                r.energy_score <= 2 ? 'bg-terracotta-100 text-terracotta-600' :
+                                r.energy_score === 3 ? 'bg-cream-200 text-slatewarm-800' :
+                                'bg-sage-100 text-sage-700'
+                            }">${r.energy_score}</span>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap font-semibold">${r.clarity_motivation_score} / 5</td>
+                        <td class="py-3 px-4 whitespace-nowrap">${r.driver_tag}</td>
+                        <td class="py-3 px-4 whitespace-nowrap font-medium text-sage-700">${r.support_need}</td>
+                        <td class="py-3 px-4 max-w-xs truncate text-slatewarm-700/80" title="${r.optional_note || '-'}">
+                            ${r.optional_note || '<span class="opacity-40">—</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // ============================================================
+        // 5. DIŞA AKTARMA (CSV) VE PANO KOPYALAMA YARDIMCILARI
+        // ============================================================
+        function downloadCSV() {
+            const headers = [
+                "response_id",
+                "week_start_date",
+                "team_or_unit",
+                "energy_score",
+                "clarity_motivation_score",
+                "driver_tag",
+                "support_need",
+                "optional_note"
+            ];
+
+            const csvRows = [headers.join(",")];
+            checkinRecords.forEach(row => {
+                const values = headers.map(header => {
+                    const val = String(row[header] ?? "").replace(/"/g, '""');
+                    return `"${val}"`;
+                });
+                csvRows.push(values.join(","));
+            });
+
+            // UTF-8 BOM ekleyerek Türkçe karakterlerin Excel ve KNIME'da kusursuz açılmasını sağla
+            const csvString = "\uFEFF" + csvRows.join("\n");
+            const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", "haftalik_iyi_olus_checkins.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast("CSV dosyası indirildi! KNIME veya Python'a doğrudan aktarabilirsin.");
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                showToast(successMsg);
+            } catch (err) {
+                showToast("Kopyalama sırasında bir hata oluştu.");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function copyLastJson() {
+            if (!lastSubmittedRecord) return;
+            copyTextToClipboard(
+                JSON.stringify(lastSubmittedRecord, null, 2),
+                "JSON çıktısı panoya kopyalandı!"
+            );
+        }
+
+        function copySqlCode() {
+            const sqlText = document.getElementById("sql-snippet-block").textContent;
+            copyTextToClipboard(sqlText, "SQL şeması ve analiz sorgusu panoya kopyalandı!");
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const box = document.getElementById("toast-box");
+            const msgEl = document.getElementById("toast-message");
+            msgEl.textContent = message;
+            box.classList.remove("hidden");
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add("hidden");
+            }, 3400);
+        }
+    </script>
+</body>
+</html>
